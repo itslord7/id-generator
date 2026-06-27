@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temp Identity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-0: #000000; --bg-1: #0a0a0f; --bg-2: #111118; --bg-3: #1a1a24; --bg-4: #252530;
+            --accent: #00f0ff; --accent-dim: rgba(0,240,255,0.08); --accent-glow: rgba(0,240,255,0.15); --accent-border: rgba(0,240,255,0.2);
+            --success: #00e676; --success-dim: rgba(0,230,118,0.08);
+            --danger: #ff1744; --danger-dim: rgba(255,23,68,0.08);
+            --warning: #ffea00; --warning-dim: rgba(255,234,0,0.08);
+            --text-0: #ffffff; --text-1: #e8eaf6; --text-2: #9fa8da; --text-3: #5c6bc0;
+            --border: rgba(255,255,255,0.04); --border-hover: rgba(0,240,255,0.08);
+            --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 18px;
+        }
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            background: var(--bg-0);
+            min-height: 100vh;
+            color: var(--text-1);
+            padding: 40px 20px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        .header { text-align: center; margin-bottom: 56px; position: relative; }
+        .header::before {
+            content: ''; position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+            width: 500px; height: 250px;
+            background: radial-gradient(ellipse, rgba(0,240,255,0.06) 0%, transparent 65%);
+            pointer-events: none; z-index: 0;
+        }
+        .header-content { position: relative; z-index: 1; }
+        .logo { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+        .logo-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--accent), #00838f);
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px rgba(0,240,255,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative; overflow: hidden;
+        }
+        .logo-icon::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.08) 100%);
+        }
+        .logo-icon svg { width: 24px; height: 24px; fill: #000; position: relative; z-index: 1; }
+        .logo-text { font-size: 1.7em; font-weight: 800; color: var(--text-0); letter-spacing: -0.5px; text-shadow: 0 0 40px rgba(0,240,255,0.15); }
+        .subtitle { color: var(--text-3); font-size: 0.88em; font-weight: 400; max-width: 460px; margin: 0 auto; line-height: 1.9; }
+
+        .scanline {
+            position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.03; animation: scan 8s linear infinite; pointer-events: none; z-index: 9999;
+        }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100vh; } }
+
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 36px; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-xl);
+            padding: 28px; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-border), transparent); opacity: 0; transition: opacity 0.4s;
+        }
+        .card::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(0,240,255,0.02) 0%, transparent 50%);
+            opacity: 0; transition: opacity 0.4s; pointer-events: none;
+        }
+        .card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,240,255,0.05); }
+        .card:hover::before { opacity: 1; }
+        .card:hover::after { opacity: 1; }
+
+        .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+        .card-icon { width: 42px; height: 42px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+        .card-icon svg { width: 22px; height: 22px; position: relative; z-index: 1; }
+        .card-icon.user { background: var(--accent-dim); border: 1px solid var(--accent-border); }
+        .card-icon.user svg { fill: var(--accent); }
+        .card-icon.email { background: rgba(255,23,68,0.06); border: 1px solid rgba(255,23,68,0.15); }
+        .card-icon.email svg { fill: #ff5252; }
+        .card-icon.pass { background: var(--success-dim); border: 1px solid rgba(0,230,118,0.15); }
+        .card-icon.pass svg { fill: var(--success); }
+        .card-title { font-size: 1.05em; font-weight: 700; color: var(--text-0); letter-spacing: -0.2px; }
+        .card-desc { font-size: 0.78em; color: var(--text-3); margin-top: 3px; font-weight: 400; }
+
+        .result-wrapper { position: relative; margin: 18px 0; }
+        .result-box {
+            background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius-md);
+            padding: 14px 16px; font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+            font-size: 0.88em; color: var(--success); word-break: break-all; min-height: 50px;
+            display: flex; align-items: center; line-height: 1.7; transition: all 0.3s; position: relative;
+        }
+        .result-box::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+            background: var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; opacity: 0; transition: opacity 0.3s;
+        }
+        .result-box:not(.empty)::before { opacity: 1; }
+        .result-box:hover { border-color: var(--border-hover); }
+        .result-box.empty { color: var(--text-3); font-family: 'Noto Sans Arabic', sans-serif; font-style: normal; }
+
+        .copy-btn {
+            position: absolute; top: 50%; left: 10px; transform: translateY(-50%);
+            background: var(--bg-3); border: 1px solid var(--border); color: var(--text-3);
+            padding: 6px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.72em;
+            font-weight: 600; transition: all 0.25s; z-index: 2; font-family: 'Noto Sans Arabic', sans-serif; letter-spacing: 0.5px;
+        }
+        .copy-btn:hover { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+
+        .btn {
+            width: 100%; padding: 13px; border: none; border-radius: var(--radius-md); font-size: 0.88em;
+            font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px;
+            font-family: 'Noto Sans Arabic', sans-serif; letter-spacing: 0.3px; position: relative; overflow: hidden;
+        }
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); transition: left 0.5s;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #00838f); color: #000;
+            box-shadow: 0 4px 20px rgba(0,240,255,0.15), inset 0 1px 0 rgba(255,255,255,0.15); text-shadow: none;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,240,255,0.25), inset 0 1px 0 rgba(255,255,255,0.15); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary { background: var(--bg-3); color: var(--text-1); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-4); border-color: var(--border-hover); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+        .btn-success {
+            background: linear-gradient(135deg, #00c853, var(--success)); color: #000;
+            box-shadow: 0 4px 20px rgba(0,230,118,0.12), inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,230,118,0.18), inset 0 1px 0 rgba(255,255,255,0.15); }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none; }
+
+        .status {
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+            border-radius: 20px; font-size: 0.72em; font-weight: 600; margin-top: 12px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+        .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+        .status-success { background: var(--success-dim); color: var(--success); border: 1px solid rgba(0,230,118,0.1); }
+        .status-success::before { background: var(--success); box-shadow: 0 0 6px var(--success); }
+        .status-error { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(255,23,68,0.1); }
+        .status-error::before { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+        .status-loading { background: var(--warning-dim); color: var(--warning); border: 1px solid rgba(255,234,0,0.1); }
+        .status-loading::before { background: var(--warning); box-shadow: 0 0 6px var(--warning); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+        .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .stat { background: var(--bg-0); padding: 5px 12px; border-radius: var(--radius-sm); font-size: 0.75em; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
+        .stat-label { color: var(--text-3); margin-left: 6px; }
+        .stat-value { color: var(--text-2); font-weight: 500; }
+
+        .slider-wrap { margin: 16px 0; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 0.8em; color: var(--text-3); margin-bottom: 10px; font-weight: 500; }
+        .slider-label span { color: var(--accent); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .length-slider { width: 100%; -webkit-appearance: none; height: 3px; border-radius: 2px; background: var(--bg-3); outline: none; }
+        .length-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 0 12px rgba(0,240,255,0.3); border: 2px solid var(--bg-0); transition: transform 0.2s; }
+        .length-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+        .options { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+        .option-chip { background: var(--bg-0); border: 1px solid var(--border); padding: 7px 16px; border-radius: 20px; font-size: 0.78em; cursor: pointer; transition: all 0.25s; user-select: none; color: var(--text-3); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .option-chip:hover { border-color: var(--border-hover); color: var(--text-2); }
+        .option-chip.active { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+        .strength-bar { height: 3px; background: var(--bg-3); border-radius: 2px; margin-top: 12px; overflow: hidden; display: none; }
+        .strength-bar.show { display: block; }
+        .strength-fill { height: 100%; border-radius: 2px; transition: all 0.5s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+        .strength-weak { background: var(--danger); width: 33%; box-shadow: 0 0 8px rgba(255,23,68,0.3); }
+        .strength-medium { background: var(--warning); width: 66%; box-shadow: 0 0 8px rgba(255,234,0,0.2); }
+        .strength-strong { background: var(--success); width: 100%; box-shadow: 0 0 8px rgba(0,230,118,0.3); }
+        .strength-text { font-size: 0.72em; margin-top: 8px; text-align: left; font-weight: 700; font-family: 'Noto Sans Arabic', sans-serif; }
+
+        .emails-list { max-height: 480px; overflow-y: auto; margin-top: 20px; }
+        .emails-list::-webkit-scrollbar { width: 4px; }
+        .emails-list::-webkit-scrollbar-track { background: transparent; }
+        .emails-list::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+
+        .email-item { background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 10px; transition: all 0.35s; position: relative; }
+        .email-item::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: var(--radius-sm) 0 0 var(--radius-sm); opacity: 0; transition: opacity 0.3s; }
+        .email-item:hover { border-color: var(--border-hover); background: var(--bg-2); }
+        .email-item:hover::before { opacity: 0.5; }
+        .email-item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+        .email-item-header > div { flex: 1; min-width: 0; }
+        .email-item strong { color: var(--text-0); display: block; margin-bottom: 6px; font-size: 0.92em; word-break: break-word; font-weight: 700; }
+        .email-item small { color: var(--text-3); font-size: 0.74em; font-family: 'JetBrains Mono', monospace; }
+        .email-toggle-btn { background: var(--bg-3); border: 1px solid var(--border); color: var(--text-2); padding: 7px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.76em; font-weight: 700; flex-shrink: 0; transition: all 0.25s; font-family: 'Noto Sans Arabic', sans-serif; white-space: nowrap; letter-spacing: 0.3px; }
+        .email-toggle-btn:hover { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+
+        .email-body { background: var(--bg-0); border-radius: var(--radius-md); padding: 20px; margin-top: 16px; display: none; color: var(--text-2); font-size: 0.86em; line-height: 1.9; max-height: 420px; overflow-y: auto; word-wrap: break-word; border: 1px solid var(--border); font-family: 'Noto Sans Arabic', sans-serif; }
+        .email-body.show { display: block; }
+        .email-body::-webkit-scrollbar { width: 4px; }
+        .email-body::-webkit-scrollbar-track { background: transparent; }
+        .email-body::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+        .email-body a { color: var(--accent) !important; text-decoration: underline !important; cursor: pointer !important; word-break: break-all; transition: opacity 0.2s; font-weight: 600; }
+        .email-body a:hover { opacity: 0.7; }
+        .email-body p { margin: 10px 0; }
+        .email-body img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+
+        .vault-section { margin-top: 48px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 14px; }
+        .section-header h2 { color: var(--text-0); font-size: 1.15em; font-weight: 800; letter-spacing: -0.2px; }
+        .section-header h2 span { color: var(--text-3); font-weight: 400; font-size: 0.82em; margin-right: 10px; font-family: 'JetBrains Mono', monospace; }
+        .vault-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        .vault-controls .btn { width: auto; padding: 9px 18px; font-size: 0.78em; margin-top: 0; }
+
+        .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+        .vault-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; position: relative; transition: all 0.35s; overflow: hidden; }
+        .vault-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-border), transparent); opacity: 0; transition: opacity 0.3s; }
+        .vault-card:hover { border-color: var(--border-hover); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+        .vault-card:hover::before { opacity: 1; }
+        .vault-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+        .vault-site-name { font-weight: 800; color: var(--text-0); font-size: 1em; word-break: break-all; letter-spacing: -0.2px; }
+        .vault-date { font-size: 0.72em; color: var(--text-3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+        .vault-delete { background: var(--danger-dim); border: 1px solid rgba(255,23,68,0.1); color: var(--danger); width: 30px; height: 30px; border-radius: var(--radius-sm); cursor: pointer; font-size: 1.1em; transition: all 0.2s; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .vault-delete:hover { background: rgba(255,23,68,0.15); box-shadow: 0 0 10px rgba(255,23,68,0.1); }
+        .vault-field { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 14px; background: var(--bg-0); border-radius: var(--radius-sm); font-size: 0.85em; border: 1px solid var(--border); transition: all 0.2s; }
+        .vault-field:hover { border-color: var(--border-hover); }
+        .vault-field-label { color: var(--text-3); font-size: 0.72em; min-width: 70px; flex-shrink: 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; font-family: 'JetBrains Mono', monospace; }
+        .vault-field-value { color: var(--success); font-family: 'JetBrains Mono', monospace; word-break: break-all; flex: 1; line-height: 1.6; font-size: 0.88em; }
+        .vault-field-copy { background: var(--bg-3); border: 1px solid var(--border); color: var(--text-3); padding: 5px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.7em; font-weight: 700; flex-shrink: 0; transition: all 0.2s; font-family: 'Noto Sans Arabic', sans-serif; letter-spacing: 0.3px; }
+        .vault-field-copy:hover { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+        .vault-empty { text-align: center; padding: 60px; color: var(--text-3); font-size: 0.92em; }
+        .vault-empty svg { width: 52px; height: 52px; margin-bottom: 18px; opacity: 0.25; fill: currentColor; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 36px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,240,255,0.03); position: relative; }
+        .modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-border), transparent); }
+        .modal h3 { color: var(--text-0); margin-bottom: 28px; text-align: center; font-size: 1.1em; font-weight: 800; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 0.82em; color: var(--text-3); font-weight: 700; letter-spacing: 0.3px; }
+        .form-group input { width: 100%; padding: 13px 16px; background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-1); font-size: 0.92em; outline: none; transition: all 0.3s; font-family: 'Noto Sans Arabic', sans-serif; }
+        .form-group input:focus { border-color: var(--accent-border); box-shadow: 0 0 0 3px var(--accent-dim), 0 0 20px var(--accent-glow); }
+        .form-group input::placeholder { color: var(--text-3); opacity: 0.5; }
+        .modal-actions { display: flex; gap: 12px; margin-top: 28px; }
+        .modal-actions .btn { margin-top: 0; flex: 1; }
+
+        .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--bg-1); color: var(--success); padding: 14px 28px; border-radius: var(--radius-md); font-weight: 700; font-size: 0.88em; opacity: 0; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); z-index: 2000; box-shadow: 0 12px 40px rgba(0,0,0,0.4); border: 1px solid var(--success-dim); font-family: 'Noto Sans Arabic', sans-serif; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.error { color: var(--danger); border-color: var(--danger-dim); }
+
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 48px 0; }
+        .full-width { grid-column: 1 / -1; }
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.08); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .info-note { background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 32px; font-size: 0.85em; color: #80deea; line-height: 1.9; display: flex; align-items: flex-start; gap: 12px; }
+        .info-note svg { width: 20px; height: 20px; fill: var(--accent); flex-shrink: 0; margin-top: 3px; opacity: 0.7; }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                    </div>
+                    <div class="logo-text">Temp Identity</div>
+                </div>
+                <p class="subtitle">
+                    أنشئ هوية مؤقتة كاملة لأي منصة. اسم مستخدم عشوائي، بريد إلكتروني حقيقي مؤقت، وكلمة سر آمنة — كلها في مكان واحد.
+                </p>
+            </div>
+        </div>
+
+        <div class="info-note">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <div>كل البيانات تُولّد محلياً في المتصفح. البريد الإلكتروني المؤقت يعمل عبر mail.tm API ويبقى نشطاً من ساعة إلى ثلاث ساعات.</div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon user">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div>
+                        <div class="card-title">اسم المستخدم</div>
+                        <div class="card-desc">مولّد عشوائي للمنصات</div>
+                    </div>
+                </div>
+                <div class="result-wrapper">
+                    <button class="copy-btn" onclick="copyToClipboard('username-result')">نسخ</button>
+                    <div id="username-result" class="result-box empty">اضغط الزر لإنشاء اسم</div>
+                </div>
+                <div class="stats" id="username-stats" style="display:none;">
+                    <div class="stat"><span class="stat-label">الطول</span><span class="stat-value" id="username-length">-</span></div>
+                </div>
+                <button class="btn btn-primary" onclick="generateUsername()" id="btn-username"><span>توليد اسم مستخدم</span></button>
+                <div id="username-status"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon email">
+                        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    </div>
+                    <div>
+                        <div class="card-title">بريد مؤقت</div>
+                        <div class="card-desc">mail.tm API — حقيقي ومجاني</div>
+                    </div>
+                </div>
+                <div class="result-wrapper">
+                    <button class="copy-btn" onclick="copyToClipboard('email-result')">نسخ</button>
+                    <div id="email-result" class="result-box empty">اضغط الزر لإنشاء بريد</div>
+                </div>
+                <div class="stats" id="email-stats" style="display:none;">
+                    <div class="stat"><span class="stat-label">النطاق</span><span class="stat-value" id="email-domain">-</span></div>
+                    <div class="stat"><span class="stat-label">الرسائل</span><span class="stat-value" id="email-count">0</span></div>
+                </div>
+                <button class="btn btn-primary" onclick="createTempEmail()" id="btn-email"><span>إنشاء بريد مؤقت</span></button>
+                <button class="btn btn-secondary" onclick="refreshEmails()" id="btn-refresh" style="display:none;"><span>تحديث الصندوق</span></button>
+                <div id="email-status"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon pass">
+                        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                    </div>
+                    <div>
+                        <div class="card-title">كلمة السر</div>
+                        <div class="card-desc">سلسلة عشوائية آمنة</div>
+                    </div>
+                </div>
+                <div class="slider-wrap">
+                    <div class="slider-label">الطول <span id="pass-len-val">16</span></div>
+                    <input type="range" class="length-slider" id="pass-length" min="8" max="64" value="16" oninput="updatePassLen(this.value)">
+                </div>
+                <div class="options">
+                    <span class="option-chip active" onclick="toggleOption(this, 'upper')" id="opt-upper">ABC</span>
+                    <span class="option-chip active" onclick="toggleOption(this, 'lower')" id="opt-lower">abc</span>
+                    <span class="option-chip active" onclick="toggleOption(this, 'numbers')" id="opt-numbers">123</span>
+                    <span class="option-chip active" onclick="toggleOption(this, 'symbols')" id="opt-symbols">!@#</span>
+                </div>
+                <div class="result-wrapper">
+                    <button class="copy-btn" onclick="copyToClipboard('password-result')">نسخ</button>
+                    <div id="password-result" class="result-box empty">اضغط الزر لإنشاء كلمة سر</div>
+                </div>
+                <div class="strength-bar" id="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                <div class="strength-text" id="strength-text"></div>
+                <button class="btn btn-primary" onclick="generatePassword()" id="btn-password"><span>توليد كلمة سر</span></button>
+                <div id="password-status"></div>
+            </div>
+        </div>
+
+        <div class="card full-width" id="emails-card" style="display:none;">
+            <div class="card-header">
+                <div class="card-icon email">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                </div>
+                <div>
+                    <div class="card-title">صندوق الوارد</div>
+                    <div class="card-desc">الرسائل الواردة — اضغط "فتح" للقراءة</div>
+                </div>
+            </div>
+            <div id="emails-list" class="emails-list">
+                <div style="text-align:center; color:var(--text-3); padding:40px;">لا توجد رسائل بعد</div>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin: 36px 0;">
+            <button class="btn btn-success" onclick="openSaveModal()" style="max-width:380px; margin:0 auto;"><span>حفظ البيانات الحالية في السجل</span></button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="vault-section">
+            <div class="section-header">
+                <h2>السجل <span id="vault-count"></span></h2>
+                <div class="vault-controls">
+                    <button class="btn btn-secondary" onclick="exportVault()"><span>تصدير JSON</span></button>
+                    <button class="btn btn-secondary" onclick="clearVault()"><span>مسح الكل</span></button>
+                </div>
+            </div>
+            <div id="vault-container">
+                <div class="vault-empty">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    <div>لا توجد بيانات محفوظة. أنشئ هويتك الأولى واحفظها.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="save-modal">
+        <div class="modal">
+            <h3>حفظ في السجل</h3>
+            <div class="form-group"><label>اسم الموقع / الخدمة *</label><input type="text" id="vault-site" placeholder="مثال: Twitter, GitHub, Netflix..."></div>
+            <div class="form-group"><label>اسم المستخدم</label><input type="text" id="vault-username" placeholder="يُملأ تلقائياً"></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="text" id="vault-email" placeholder="يُملأ تلقائياً"></div>
+            <div class="form-group"><label>كلمة السر</label><input type="text" id="vault-password" placeholder="يُملأ تلقائياً"></div>
+            <div class="form-group"><label>ملاحظات (اختياري)</label><input type="text" id="vault-notes" placeholder="أي معلومات إضافية..."></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeSaveModal()">إلغاء</button>
+                <button class="btn btn-success" onclick="saveToVault()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">تم النسخ</div>
+
+    <script>
+
+        // ==================== STATE ====================
+        let currentEmail = null;
+        let currentToken = null;
+        let currentPassword = null;
+        let emailsCache = [];
+        let refreshInterval = null;
+        let vault = JSON.parse(localStorage.getItem('temp_identity_vault') || '[]');
+        let expandedEmailId = null;
+
+        const passOptions = {
+            upper: true, lower: true, numbers: true, symbols: true
+        };
+
+        // ==================== UTILITIES ====================
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast' + (isError ? ' error' : '') + ' show';
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        async function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            const text = el.textContent.trim();
+            if (!text || el.classList.contains('empty')) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('تم النسخ');
+            } catch (e) {
+                const range = document.createRange();
+                range.selectNode(el);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                showToast('تم النسخ');
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => showToast('تم النسخ'));
+        }
+
+        function setStatus(id, msg, type) {
+            const el = document.getElementById(id);
+            el.innerHTML = '<span class="status status-' + type + '">' + msg + '</span>';
+        }
+
+        function randomString(length, chars) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== USERNAME ====================
+        const adjectives = [
+            'Dark','Silent','Swift','Frozen','Hidden','Shadow','Crystal','Iron','Golden','Silver',
+            'Phantom','Cyber','Neon','Quantum','Solar','Lunar','Cosmic','Storm','Thunder','Frost',
+            'Blaze','Venom','Toxic','Savage','Rogue','Stealth','Ghost','Void','Nova','Zenith',
+            'Crimson','Azure','Emerald','Obsidian','Titan','Hyper','Ultra','Mega','Super','Prime'
+        ];
+        const nouns = [
+            'Wolf','Eagle','Dragon','Tiger','Shark','Hawk','Raven','Fox','Bear','Lion',
+            'Knight','Hunter','Rider','Walker','Runner','Seeker','Keeper','Master','Lord','King',
+            'Coder','Hacker','Gamer','Ninja','Samurai','Viking','Pilot','Agent','Spy','Ranger',
+            'Storm','Flame','Frost','Shadow','Ghost','Spectre','Wraith','Phantom','Reaper','Slayer',
+            'Blade','Edge','Core','Node','Link','Byte','Bit','Pixel','Vector','Matrix'
+        ];
+
+        async function generateUsername() {
+            const btn = document.getElementById('btn-username');
+            const result = document.getElementById('username-result');
+            btn.disabled = true;
+            setStatus('username-status', 'جاري التوليد...', 'loading');
+
+            try {
+                let username = null;
+                try {
+                    const response = await fetch('https://usernameapiv1.vercel.app/api/random-usernames');
+                    if (response.ok) {
+                        const data = await response.json();
+                        username = data.usernames[0];
+                    }
+                } catch (e) {}
+
+                if (!username) {
+                    const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+                    const noun = nouns[Math.floor(Math.random() * nouns.length)];
+                    const num = Math.floor(Math.random() * 9999);
+                    const formats = [
+                        adj + noun + num, adj + '_' + noun + '_' + num,
+                        adj + '.' + noun + '.' + num, noun + adj + num,
+                        adj.toLowerCase() + noun.toLowerCase() + num
+                    ];
+                    username = formats[Math.floor(Math.random() * formats.length)];
+                }
+
+                result.textContent = username;
+                result.classList.remove('empty');
+                document.getElementById('username-stats').style.display = 'flex';
+                document.getElementById('username-length').textContent = username.length + ' حرف';
+                setStatus('username-status', 'جاهز', 'success');
+            } catch (error) {
+                setStatus('username-status', 'خطأ', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ==================== PASSWORD ====================
+        function updatePassLen(val) {
+            document.getElementById('pass-len-val').textContent = val;
+        }
+
+        function toggleOption(el, key) {
+            passOptions[key] = !passOptions[key];
+            el.classList.toggle('active');
+        }
+
+        function calculateStrength(password) {
+            let score = 0;
+            if (password.length >= 12) score++;
+            if (password.length >= 16) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^a-zA-Z0-9]/.test(password)) score++;
+            return score;
+        }
+
+        function generatePassword() {
+            const length = parseInt(document.getElementById('pass-length').value);
+            let chars = '';
+            if (passOptions.upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (passOptions.lower) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (passOptions.numbers) chars += '0123456789';
+            if (passOptions.symbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            if (!chars) {
+                setStatus('password-status', 'اختر نوعاً واحداً على الأقل', 'error');
+                return;
+            }
+
+            let password = '';
+            if (passOptions.upper) password += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random() * 26)];
+            if (passOptions.lower) password += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)];
+            if (passOptions.numbers) password += '0123456789'[Math.floor(Math.random() * 10)];
+            if (passOptions.symbols) password += '!@#$%^&*()_+-=[]{}|;:,.<>?'[Math.floor(Math.random() * 29)];
+
+            password += randomString(length - password.length, chars);
+            password = password.split('').sort(() => Math.random() - 0.5).join('');
+
+            const result = document.getElementById('password-result');
+            result.textContent = password;
+            result.classList.remove('empty');
+
+            const strength = calculateStrength(password);
+            const bar = document.getElementById('strength-bar');
+            const fill = document.getElementById('strength-fill');
+            const text = document.getElementById('strength-text');
+
+            bar.classList.add('show');
+            fill.className = 'strength-fill';
+
+            if (strength <= 2) {
+                fill.classList.add('strength-weak');
+                text.textContent = 'ضعيفة';
+                text.style.color = 'var(--danger)';
+            } else if (strength <= 4) {
+                fill.classList.add('strength-medium');
+                text.textContent = 'متوسطة';
+                text.style.color = 'var(--warning)';
+            } else {
+                fill.classList.add('strength-strong');
+                text.textContent = 'قوية';
+                text.style.color = 'var(--success)';
+            }
+
+            setStatus('password-status', 'جاهز', 'success');
+        }
+
+        // ==================== TEMP EMAIL ====================
+        async function createTempEmail() {
+            const btn = document.getElementById('btn-email');
+            const result = document.getElementById('email-result');
+            btn.disabled = true;
+            setStatus('email-status', 'جاري الإنشاء...', 'loading');
+
+            try {
+                const domainsRes = await fetch('https://api.mail.tm/domains');
+                if (!domainsRes.ok) throw new Error('فشل جلب النطاقات');
+                const domainsData = await domainsRes.json();
+
+                if (!domainsData['hydra:member'] || !domainsData['hydra:member'].length) throw new Error('لا توجد نطاقات');
+                const domain = domainsData['hydra:member'][0].domain;
+
+                const username = 'user' + randomString(8, 'abcdefghijklmnopqrstuvwxyz0123456789');
+                const password = randomString(16, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+                const email = username + '@' + domain;
+
+                const createRes = await fetch('https://api.mail.tm/accounts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address: email, password: password })
+                });
+
+                if (!createRes.ok) {
+                    const err = await createRes.json();
+                    throw new Error(err.detail || 'فشل الإنشاء');
+                }
+
+                const tokenRes = await fetch('https://api.mail.tm/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address: email, password: password })
+                });
+
+                if (!tokenRes.ok) throw new Error('فشل التوكن');
+                const tokenData = await tokenRes.json();
+
+                currentEmail = email;
+                currentToken = tokenData.token;
+                currentPassword = password;
+
+                result.textContent = email;
+                result.classList.remove('empty');
+                document.getElementById('email-stats').style.display = 'flex';
+                document.getElementById('email-domain').textContent = domain;
+                document.getElementById('email-count').textContent = '0';
+                document.getElementById('emails-card').style.display = 'block';
+                document.getElementById('btn-refresh').style.display = 'flex';
+
+                setStatus('email-status', 'نشط — 1-3 ساعات', 'success');
+
+                if (refreshInterval) clearInterval(refreshInterval);
+                refreshInterval = setInterval(refreshEmails, 10000);
+                refreshEmails();
+            } catch (error) {
+                setStatus('email-status', error.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function refreshEmails() {
+            if (!currentToken) return;
+            const btn = document.getElementById('btn-refresh');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await fetch('https://api.mail.tm/messages', {
+                    headers: { 'Authorization': 'Bearer ' + currentToken }
+                });
+                if (!res.ok) throw new Error('فشل الجلب');
+
+                const data = await res.json();
+                const messages = data['hydra:member'] || [];
+                document.getElementById('email-count').textContent = messages.length;
+
+                const listEl = document.getElementById('emails-list');
+                if (messages.length === 0) {
+                    listEl.innerHTML = '<div style="text-align:center; color:var(--text-3); padding:40px;">لا توجد رسائل بعد</div>';
+                    return;
+                }
+
+                const newMessages = messages.filter(m => !emailsCache.find(c => c.id === m.id));
+                if (newMessages.length > 0) showToast(newMessages.length + ' رسالة جديدة');
+                emailsCache = messages;
+
+                listEl.innerHTML = messages.map(msg => {
+                    const isExpanded = expandedEmailId === msg.id;
+                    const dateStr = new Date(msg.createdAt).toLocaleString('ar-SA');
+                    return '<div class="email-item" id="email-item-' + msg.id + '">' +
+                        '<div class="email-item-header" onclick="event.stopPropagation();">' +
+                            '<div>' +
+                                '<strong>' + escapeHtml(msg.subject || '(بدون عنوان)') + '</strong>' +
+                                '<small>من: ' + escapeHtml(msg.from && msg.from.address ? msg.from.address : 'unknown') + ' | ' + dateStr + '</small>' +
+                            '</div>' +
+                            '<button class="email-toggle-btn" onclick="toggleEmail(\'' + msg.id + '\', event)">' +
+                                (isExpanded ? 'إغلاق' : 'فتح') +
+                            '</button>' +
+                        '</div>' +
+                        '<div id="body-' + msg.id + '" class="email-body' + (isExpanded ? ' show' : '') + '"></div>' +
+                    '</div>';
+                }).join('');
+
+                if (expandedEmailId) loadEmailBody(expandedEmailId);
+
+            } catch (error) {
+                console.error(error);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function toggleEmail(msgId, event) {
+            if (event) event.stopPropagation();
+            const bodyEl = document.getElementById('body-' + msgId);
+            const btnEl = document.querySelector('#email-item-' + msgId + ' .email-toggle-btn');
+
+            if (expandedEmailId === msgId) {
+                bodyEl.classList.remove('show');
+                if (btnEl) btnEl.textContent = 'فتح';
+                expandedEmailId = null;
+            } else {
+                if (expandedEmailId) {
+                    const prevBody = document.getElementById('body-' + expandedEmailId);
+                    const prevBtn = document.querySelector('#email-item-' + expandedEmailId + ' .email-toggle-btn');
+                    if (prevBody) prevBody.classList.remove('show');
+                    if (prevBtn) prevBtn.textContent = 'فتح';
+                }
+                bodyEl.classList.add('show');
+                if (btnEl) btnEl.textContent = 'إغلاق';
+                expandedEmailId = msgId;
+                if (!bodyEl.dataset.loaded) await loadEmailBody(msgId);
+            }
+        }
+
+        async function loadEmailBody(msgId) {
+            const bodyEl = document.getElementById('body-' + msgId);
+            if (!bodyEl) return;
+            bodyEl.innerHTML = '<div style="text-align:center; color:var(--text-3); padding:14px;">جاري التحميل...</div>';
+
+            try {
+                const res = await fetch('https://api.mail.tm/messages/' + msgId, {
+                    headers: { 'Authorization': 'Bearer ' + currentToken }
+                });
+                if (!res.ok) throw new Error('فشل');
+                const msg = await res.json();
+
+                let content = '';
+                if (msg.html) {
+                    content = processEmailHtml(msg.html);
+                } else if (msg.text) {
+                    content = linkifyText(escapeHtml(msg.text));
+                } else {
+                    content = '<p style="color:var(--text-3);">لا يوجد محتوى</p>';
+                }
+
+                bodyEl.innerHTML = content;
+                bodyEl.dataset.loaded = 'true';
+            } catch (error) {
+                bodyEl.innerHTML = '<p style="color:var(--danger);">خطأ: ' + escapeHtml(error.message) + '</p>';
+            }
+        }
+
+        function processEmailHtml(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            const links = temp.querySelectorAll('a');
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href) {
+                    link.setAttribute('target', '_blank');
+                    link.setAttribute('rel', 'noopener noreferrer');
+                }
+            });
+            const images = temp.querySelectorAll('img');
+            images.forEach(img => {
+                img.style.maxWidth = '100%';
+                img.style.height = 'auto';
+            });
+            return temp.innerHTML;
+        }
+
+        function linkifyText(text) {
+            const urlRegex = /(https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g;
+            return text.replace(urlRegex, function(url) {
+                return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+            });
+        }
+
+        // ==================== VAULT ====================
+        function openSaveModal() {
+            const u = document.getElementById('username-result').textContent;
+            const e = document.getElementById('email-result').textContent;
+            const p = document.getElementById('password-result').textContent;
+
+            document.getElementById('vault-username').value = u && !u.includes('اضغط') ? u : '';
+            document.getElementById('vault-email').value = e && !e.includes('اضغط') ? e : '';
+            document.getElementById('vault-password').value = p && !p.includes('اضغط') ? p : '';
+            document.getElementById('vault-site').value = '';
+            document.getElementById('vault-notes').value = '';
+
+            document.getElementById('save-modal').classList.add('show');
+        }
+
+        function closeSaveModal() {
+            document.getElementById('save-modal').classList.remove('show');
+        }
+
+        function saveToVault() {
+            const site = document.getElementById('vault-site').value.trim();
+            const username = document.getElementById('vault-username').value.trim();
+            const email = document.getElementById('vault-email').value.trim();
+            const password = document.getElementById('vault-password').value.trim();
+            const notes = document.getElementById('vault-notes').value.trim();
+
+            if (!site) {
+                showToast('أدخل اسم الموقع', true);
+                return;
+            }
+            if (!username && !email && !password) {
+                showToast('أدخل بيانات واحدة على الأقل', true);
+                return;
+            }
+
+            const entry = {
+                id: Date.now().toString(),
+                site: site,
+                username: username,
+                email: email,
+                password: password,
+                notes: notes,
+                createdAt: new Date().toISOString()
+            };
+
+            vault.unshift(entry);
+            localStorage.setItem('temp_identity_vault', JSON.stringify(vault));
+            renderVault();
+            closeSaveModal();
+            showToast('تم الحفظ في السجل');
+        }
+
+        function deleteVaultEntry(id) {
+            vault = vault.filter(function(e) { return e.id !== id; });
+            localStorage.setItem('temp_identity_vault', JSON.stringify(vault));
+            renderVault();
+            showToast('تم الحذف');
+        }
+
+        function clearVault() {
+            if (!vault.length) return;
+            if (!confirm('هل أنت متأكد من مسح جميع البيانات المحفوظة؟')) return;
+            vault = [];
+            localStorage.removeItem('temp_identity_vault');
+            renderVault();
+            showToast('تم مسح السجل');
+        }
+
+        function exportVault() {
+            if (!vault.length) {
+                showToast('السجل فارغ', true);
+                return;
+            }
+            const dataStr = JSON.stringify(vault, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'vault_' + new Date().toISOString().slice(0,10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم التصدير');
+        }
+
+        function renderVault() {
+            const container = document.getElementById('vault-container');
+            const countEl = document.getElementById('vault-count');
+            if (countEl) countEl.textContent = vault.length ? '(' + vault.length + ')' : '';
+
+            if (!vault.length) {
+                container.innerHTML = '<div class="vault-empty">' +
+                    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>' +
+                    '<div>لا توجد بيانات محفوظة. أنشئ هويتك الأولى واحفظها.</div>' +
+                '</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="vault-grid">' + vault.map(function(entry) {
+                const date = new Date(entry.createdAt).toLocaleString('ar-SA', { 
+                    year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' 
+                });
+                var html = '<div class="vault-card">' +
+                    '<div class="vault-card-header">' +
+                        '<div>' +
+                            '<div class="vault-site-name">' + escapeHtml(entry.site) + '</div>' +
+                            '<div class="vault-date">' + date + '</div>' +
+                        '</div>' +
+                        '<button class="vault-delete" onclick="deleteVaultEntry(\'' + entry.id + '\')" title="حذف">&times;</button>' +
+                    '</div>';
+
+                if (entry.username) {
+                    html += '<div class="vault-field">' +
+                        '<span class="vault-field-label">المستخدم</span>' +
+                        '<span class="vault-field-value">' + escapeHtml(entry.username) + '</span>' +
+                        '<button class="vault-field-copy" onclick="copyText(\'' + escapeHtml(entry.username).replace(/'/g, "\\'") + '\')">نسخ</button>' +
+                    '</div>';
+                }
+                if (entry.email) {
+                    html += '<div class="vault-field">' +
+                        '<span class="vault-field-label">البريد</span>' +
+                        '<span class="vault-field-value">' + escapeHtml(entry.email) + '</span>' +
+                        '<button class="vault-field-copy" onclick="copyText(\'' + escapeHtml(entry.email).replace(/'/g, "\\'") + '\')">نسخ</button>' +
+                    '</div>';
+                }
+                if (entry.password) {
+                    html += '<div class="vault-field">' +
+                        '<span class="vault-field-label">السر</span>' +
+                        '<span class="vault-field-value" style="-webkit-text-security: disc;">' + escapeHtml(entry.password) + '</span>' +
+                        '<button class="vault-field-copy" onclick="copyText(\'' + escapeHtml(entry.password).replace(/'/g, "\\'") + '\')">نسخ</button>' +
+                    '</div>';
+                }
+                if (entry.notes) {
+                    html += '<div class="vault-field">' +
+                        '<span class="vault-field-label">ملاحظات</span>' +
+                        '<span class="vault-field-value" style="color:var(--text-3);">' + escapeHtml(entry.notes) + '</span>' +
+                    '</div>';
+                }
+                html += '</div>';
+                return html;
+            }).join('') + '</div>';
+        }
+
+        document.getElementById('save-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeSaveModal();
+        });
+
+        renderVault();
+
+        window.addEventListener('beforeunload', function() {
+            if (refreshInterval) clearInterval(refreshInterval);
+        });
+    </script>
+</body>
+</html>
